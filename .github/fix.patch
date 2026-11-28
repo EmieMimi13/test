@@ -9,6 +9,204 @@ index eec14a0..3172f64 100644
 +            if (!keystoreFile.exists()) applicationIdSuffix = ".fix"
          }
      }
+diff --git a/app/src/main/java/com/yume/app/data/AppSettings.kt b/app/src/main/java/com/yume/app/data/AppSettings.kt
+index 4e22028..25ce56c 100644
+--- a/app/src/main/java/com/yume/app/data/AppSettings.kt
++++ b/app/src/main/java/com/yume/app/data/AppSettings.kt
+@@ -47,10 +47,10 @@ object AppSettings {
+ 
+     /** Background family: see [com.yume.app.ui.YumeThemes]. */
+-    var theme by mutableStateOf("graphite")
++    var theme by mutableStateOf("reve")
+         private set
+     fun setThemeId(v: String) { theme = v; put { putString("theme", v) } }
+ 
+     /** Accent colour: see [com.yume.app.ui.YumeThemes]. */
+-    var accent by mutableStateOf("amber")
++    var accent by mutableStateOf("peche")
+         private set
+     fun setAccentId(v: String) { accent = v; put { putString("accent", v) } }
+diff --git a/app/src/main/java/com/yume/app/engine/BrushPack.kt b/app/src/main/java/com/yume/app/engine/BrushPack.kt
+new file mode 100644
+index 0000000..7715495
+--- /dev/null
++++ b/app/src/main/java/com/yume/app/engine/BrushPack.kt
+@@ -0,0 +1,157 @@
++package com.yume.app.engine
++
++/** Fifty extra brushes, listed in the "Nouveaux" group. */
++object BrushPack {
++    val all: List<BrushPreset> = listOf(
++        BrushPreset(
++            id = "pack-01", group = "Nouveaux", name = "Crayon Doux", size = 10.0f, hardness = 0.6f, flow = 0.8f, spacing = 0.07f, grain = 0.35f, grainId = "yume-paper", pressureOpacity = 0.6f, tiltSize = 0.5f, tiltOpacity = 0.5f
++        ),
++        BrushPreset(
++            id = "pack-02", group = "Nouveaux", name = "Crayon Croquis", size = 7.0f, hardness = 0.75f, flow = 0.75f, spacing = 0.06f, grain = 0.5f, grainId = "yume-paper", pressureSize = 0.5f, pressureOpacity = 0.7f
++        ),
++        BrushPreset(
++            id = "pack-03", group = "Nouveaux", name = "Mine Large", size = 34.0f, hardness = 0.4f, flow = 0.5f, spacing = 0.07f, grain = 0.7f, grainId = "yume-paper", shapeId = "yume-flat", rotationMode = 2, tiltSize = 0.7f, tiltOpacity = 0.5f
++        ),
++        BrushPreset(
++            id = "pack-04", group = "Nouveaux", name = "Sanguine", size = 24.0f, hardness = 0.5f, flow = 0.7f, spacing = 0.08f, grain = 0.75f, grainId = "yume-paper", shapeId = "yume-chalk", rotationMode = 3, satJitter = 0.05f
++        ),
++        BrushPreset(
++            id = "pack-05", group = "Nouveaux", name = "Craie Seche", size = 45.0f, hardness = 0.55f, flow = 0.7f, spacing = 0.1f, grain = 0.9f, grainId = "yume-canvas", shapeId = "yume-chalk", rotationMode = 3, jitter = 0.08f
++        ),
++        BrushPreset(
++            id = "pack-06", group = "Nouveaux", name = "Fusain Velours", size = 60.0f, hardness = 0.25f, flow = 0.4f, spacing = 0.06f, grain = 0.6f, grainId = "yume-paper", pressureOpacity = 0.7f, tiltSize = 0.7f
++        ),
++        BrushPreset(
++            id = "pack-07", group = "Nouveaux", name = "Hachures", size = 50.0f, hardness = 0.8f, flow = 0.7f, spacing = 0.25f, shapeId = "yume-hatch", pressureOpacity = 0.5f
++        ),
++        BrushPreset(
++            id = "pack-08", group = "Nouveaux", name = "Encre Ronde", size = 12.0f, hardness = 1.0f, flow = 1.0f, spacing = 0.04f, smoothing = 0.55f, pressureSize = 0.8f, pressureOpacity = 0.0f
++        ),
++        BrushPreset(
++            id = "pack-09", group = "Nouveaux", name = "Encre Fine", size = 3.0f, hardness = 1.0f, flow = 1.0f, spacing = 0.04f, smoothing = 0.55f, pressureSize = 0.3f, pressureOpacity = 0.0f
++        ),
++        BrushPreset(
++            id = "pack-10", group = "Nouveaux", name = "Plume Nerveuse", size = 11.0f, hardness = 0.98f, flow = 1.0f, spacing = 0.03f, pressureSize = 1.0f, pressureCurve = PressureCurve.FIRM, taperIn = 2.0f, velocitySize = -0.4f
++        ),
++        BrushPreset(
++            id = "pack-11", group = "Nouveaux", name = "Pinceau Manga", size = 18.0f, hardness = 0.95f, flow = 1.0f, spacing = 0.035f, smoothing = 0.55f, pressureSize = 1.0f, pressureCurve = PressureCurve.SOFT, taperIn = 3.0f
++        ),
++        BrushPreset(
++            id = "pack-12", group = "Nouveaux", name = "Lignes Vitesse", size = 8.0f, hardness = 0.95f, flow = 1.0f, spacing = 0.035f, smoothing = 0.7f, velocitySize = -0.7f, taperIn = 5.0f
++        ),
++        BrushPreset(
++            id = "pack-13", group = "Nouveaux", name = "Encre Tremblee", size = 10.0f, hardness = 0.9f, flow = 0.95f, spacing = 0.06f, jitter = 0.08f, sizeJitter = 0.25f, grain = 0.2f
++        ),
++        BrushPreset(
++            id = "pack-14", group = "Nouveaux", name = "Encre Seche", size = 22.0f, hardness = 0.85f, flow = 0.85f, spacing = 0.04f, shapeId = "yume-bristle", rotationMode = 1, grain = 0.45f, grainId = "yume-paper", velocityOpacity = -0.4f
++        ),
++        BrushPreset(
++            id = "pack-15", group = "Nouveaux", name = "Calame", size = 20.0f, hardness = 1.0f, flow = 1.0f, spacing = 0.03f, shapeId = "yume-flat", rotation = 45.0f, pressureSize = 0.3f, pressureOpacity = 0.0f
++        ),
++        BrushPreset(
++            id = "pack-16", group = "Nouveaux", name = "Feutre Biseau", size = 24.0f, hardness = 0.9f, flow = 0.8f, spacing = 0.03f, shapeId = "yume-flat", rotation = 30.0f, pressureSize = 0.15f, blend = "Multiply"
++        ),
++        BrushPreset(
++            id = "pack-17", group = "Nouveaux", name = "Stylo Pointille", size = 14.0f, hardness = 1.0f, flow = 1.0f, spacing = 0.9f, pressureSize = 0.6f, smoothing = 0.4f
++        ),
++        BrushPreset(
++            id = "pack-18", group = "Nouveaux", name = "Gouache Mate", size = 36.0f, hardness = 0.85f, flow = 0.95f, spacing = 0.05f, grain = 0.2f, grainId = "yume-paper", wetMix = 0.15f
++        ),
++        BrushPreset(
++            id = "pack-19", group = "Nouveaux", name = "Gouache Seche", size = 44.0f, hardness = 0.7f, flow = 0.8f, spacing = 0.05f, shapeId = "yume-bristle", rotationMode = 1, grain = 0.55f, grainId = "yume-canvas"
++        ),
++        BrushPreset(
++            id = "pack-20", group = "Nouveaux", name = "Huile Souple", size = 42.0f, hardness = 0.6f, flow = 0.9f, spacing = 0.05f, shapeId = "yume-bristle", rotationMode = 1, wetMix = 0.5f
++        ),
++        BrushPreset(
++            id = "pack-21", group = "Nouveaux", name = "Huile Epaisse", size = 55.0f, hardness = 0.8f, flow = 1.0f, spacing = 0.05f, shapeId = "yume-flat", rotationMode = 1, wetMix = 0.4f, grain = 0.25f, grainId = "yume-canvas", lumJitter = 0.03f
++        ),
++        BrushPreset(
++            id = "pack-22", group = "Nouveaux", name = "Impressionniste", size = 32.0f, hardness = 0.85f, flow = 0.95f, spacing = 0.35f, shapeId = "yume-flat", rotationMode = 1, angleJitter = 25.0f, hueJitter = 0.03f, lumJitter = 0.1f, jitter = 0.2f
++        ),
++        BrushPreset(
++            id = "pack-23", group = "Nouveaux", name = "Toile Rugueuse", size = 60.0f, hardness = 0.6f, flow = 0.7f, spacing = 0.06f, grain = 0.95f, grainId = "yume-canvas"
++        ),
++        BrushPreset(
++            id = "pack-24", group = "Nouveaux", name = "Poils Larges", size = 70.0f, hardness = 0.7f, flow = 0.75f, spacing = 0.04f, shapeId = "yume-bristle", rotationMode = 1, wetMix = 0.25f
++        ),
++        BrushPreset(
++            id = "pack-25", group = "Nouveaux", name = "Aquarelle Douce", size = 80.0f, hardness = 0.15f, flow = 0.14f, spacing = 0.03f, wetMix = 0.35f, wetEdges = 0.2f, pressureOpacity = 0.7f
++        ),
++        BrushPreset(
++            id = "pack-26", group = "Nouveaux", name = "Aquarelle Bords", size = 50.0f, hardness = 0.55f, flow = 0.22f, spacing = 0.04f, wetEdges = 0.8f, grain = 0.25f, grainId = "yume-paper"
++        ),
++        BrushPreset(
++            id = "pack-27", group = "Nouveaux", name = "Lavis Texture", size = 100.0f, hardness = 0.2f, flow = 0.15f, spacing = 0.03f, grain = 0.6f, grainId = "yume-paper", wetEdges = 0.4f, blend = "Multiply"
++        ),
++        BrushPreset(
++            id = "pack-28", group = "Nouveaux", name = "Aquarelle Eclats", size = 110.0f, hardness = 0.9f, flow = 0.8f, spacing = 0.55f, shapeId = "yume-splatter", rotationMode = 3, jitter = 0.7f, sizeJitter = 0.6f, opacityJitter = 0.4f
++        ),
++        BrushPreset(
++            id = "pack-29", group = "Nouveaux", name = "Voile Leger", size = 140.0f, hardness = 0.0f, flow = 0.1f, spacing = 0.035f, pressureSize = 0.2f, pressureOpacity = 0.8f
++        ),
++        BrushPreset(
++            id = "pack-30", group = "Nouveaux", name = "Aerographe Net", size = 55.0f, hardness = 0.45f, flow = 0.35f, spacing = 0.035f, pressureOpacity = 0.6f
++        ),
++        BrushPreset(
++            id = "pack-31", group = "Nouveaux", name = "Brume", size = 180.0f, hardness = 0.0f, flow = 0.07f, spacing = 0.08f, grain = 0.3f, jitter = 0.15f
++        ),
++        BrushPreset(
++            id = "pack-32", group = "Nouveaux", name = "Lumiere Chaude", size = 120.0f, hardness = 0.05f, flow = 0.16f, spacing = 0.04f, blend = "Screen", glow = true
++        ),
++        BrushPreset(
++            id = "pack-33", group = "Nouveaux", name = "Ombre Douce", size = 100.0f, hardness = 0.1f, flow = 0.18f, spacing = 0.04f, blend = "Multiply"
++        ),
++        BrushPreset(
++            id = "pack-34", group = "Nouveaux", name = "Eponge", size = 65.0f, hardness = 0.8f, flow = 0.65f, spacing = 0.3f, shapeId = "yume-sponge", rotationMode = 3, sizeJitter = 0.2f, jitter = 0.1f
++        ),
++        BrushPreset(
++            id = "pack-35", group = "Nouveaux", name = "Grain de Sable", size = 80.0f, hardness = 0.8f, flow = 0.7f, spacing = 0.2f, sprayCount = 12, sprayParticle = 0.05f, jitter = 0.5f, opacityJitter = 0.5f
++        ),
++        BrushPreset(
++            id = "pack-36", group = "Nouveaux", name = "Pluie de Points", size = 90.0f, hardness = 0.95f, flow = 1.0f, spacing = 0.5f, sprayCount = 6, sprayParticle = 0.1f, jitter = 1.0f, sizeJitter = 0.7f
++        ),
++        BrushPreset(
++            id = "pack-37", group = "Nouveaux", name = "Projection", size = 100.0f, hardness = 0.9f, flow = 0.9f, spacing = 0.45f, shapeId = "yume-splatter", rotationMode = 3, sizeJitter = 0.5f, jitter = 0.5f
++        ),
++        BrushPreset(
++            id = "pack-38", group = "Nouveaux", name = "Pierre", size = 75.0f, hardness = 0.7f, flow = 0.6f, spacing = 0.15f, shapeId = "yume-sponge", rotationMode = 3, grain = 0.8f, grainId = "yume-canvas", lumJitter = 0.12f
++        ),
++        BrushPreset(
++            id = "pack-39", group = "Nouveaux", name = "Tissage", size = 60.0f, hardness = 0.8f, flow = 0.6f, spacing = 0.1f, shapeId = "yume-hatch", grain = 0.6f, grainId = "yume-canvas"
++        ),
++        BrushPreset(
++            id = "pack-40", group = "Nouveaux", name = "Feuillage Dense", size = 85.0f, hardness = 0.85f, flow = 0.95f, spacing = 0.3f, shapeId = "yume-foliage", sprayCount = 7, sprayParticle = 0.3f, jitter = 0.6f, angleJitter = 180.0f, sizeJitter = 0.5f, lumJitter = 0.18f
++        ),
++        BrushPreset(
++            id = "pack-41", group = "Nouveaux", name = "Petales", size = 90.0f, hardness = 0.8f, flow = 0.9f, spacing = 0.55f, shapeId = "yume-foliage", sprayCount = 3, sprayParticle = 0.25f, jitter = 1.0f, angleJitter = 180.0f, hueJitter = 0.04f, lumJitter = 0.12f
++        ),
++        BrushPreset(
++            id = "pack-42", group = "Nouveaux", name = "Etoiles", size = 110.0f, hardness = 0.95f, flow = 1.0f, spacing = 0.8f, shapeId = "yume-star", sprayCount = 2, sprayParticle = 0.25f, jitter = 1.2f, sizeJitter = 0.8f, angleJitter = 45.0f
++        ),
++        BrushPreset(
++            id = "pack-43", group = "Nouveaux", name = "Poussiere Magique", size = 130.0f, hardness = 0.9f, flow = 1.0f, spacing = 0.6f, shapeId = "yume-star", sprayCount = 6, sprayParticle = 0.1f, jitter = 1.4f, sizeJitter = 0.9f, opacityJitter = 0.6f, glow = true, blend = "Add"
++        ),
++        BrushPreset(
++            id = "pack-44", group = "Nouveaux", name = "Neige", size = 140.0f, hardness = 0.4f, flow = 0.9f, spacing = 0.5f, sprayCount = 8, sprayParticle = 0.07f, jitter = 1.3f, sizeJitter = 0.8f, opacityJitter = 0.4f
++        ),
++        BrushPreset(
++            id = "pack-45", group = "Nouveaux", name = "Neon", size = 16.0f, hardness = 0.2f, flow = 0.8f, spacing = 0.03f, glow = true, blend = "Add", smoothing = 0.55f
++        ),
++        BrushPreset(
++            id = "pack-46", group = "Nouveaux", name = "Confettis", size = 90.0f, hardness = 1.0f, flow = 1.0f, spacing = 0.6f, shapeId = "yume-flat", sprayCount = 5, sprayParticle = 0.15f, jitter = 1.0f, angleJitter = 180.0f, hueJitter = 0.5f
++        ),
++        BrushPreset(
++            id = "pack-47", group = "Nouveaux", name = "Arc-en-ciel", size = 30.0f, hardness = 0.85f, flow = 1.0f, spacing = 0.05f, strokeHueJitter = 0.5f
++        ),
++        BrushPreset(
++            id = "pack-48", group = "Nouveaux", name = "Gomme Texturee", size = 55.0f, hardness = 0.6f, flow = 0.8f, spacing = 0.08f, category = BrushCategory.Eraser, grain = 0.8f, grainId = "yume-paper"
++        ),
++        BrushPreset(
++            id = "pack-49", group = "Nouveaux", name = "Estompe Papier", size = 45.0f, hardness = 0.4f, flow = 0.6f, spacing = 0.04f, category = BrushCategory.Smudge, grain = 0.6f, grainId = "yume-paper", smudgeAmount = 0.5f
++        ),
++        BrushPreset(
++            id = "pack-50", group = "Nouveaux", name = "Pinceau Fondu", size = 60.0f, hardness = 0.6f, flow = 0.7f, spacing = 0.04f, category = BrushCategory.Smudge, shapeId = "yume-bristle", rotationMode = 1, smudgeAmount = 0.65f
++        )
++    )
++}
+diff --git a/app/src/main/java/com/yume/app/engine/BrushPreset.kt b/app/src/main/java/com/yume/app/engine/BrushPreset.kt
+index 322b47d..3c44e8e 100644
+--- a/app/src/main/java/com/yume/app/engine/BrushPreset.kt
++++ b/app/src/main/java/com/yume/app/engine/BrushPreset.kt
+@@ -773,5 +773,5 @@ object BrushLibrary {
+             rotationMode = 1, angleJitter = 20f, sprayCount = 4, sprayParticle = 0.12f, lumJitter = 0.15f
+         )
+-    )
++    ) + BrushPack.all
+ 
+     fun preset(id: String): BrushPreset = defaults.firstOrNull { it.id == id } ?: defaults.first()
+@@ -783,5 +783,5 @@ object BrushLibrary {
+     val groupOrder = listOf(
+         "Sketching", "Inking", "Calligraphy", "Painting", "Watercolour", "Acrylic", "Airbrushing", "Textures", "Elements",
+-        "Erasers", "Blending", "Imported", "Custom"
++        "Erasers", "Blending", "Nouveaux", "Imported", "Custom"
+     )
+ 
 diff --git a/app/src/main/java/com/yume/app/engine/CanvasView.kt b/app/src/main/java/com/yume/app/engine/CanvasView.kt
 index 5040cae..5381498 100644
 --- a/app/src/main/java/com/yume/app/engine/CanvasView.kt
@@ -33,6 +231,34 @@ index 5040cae..5381498 100644
 +private const val EARLY_PINCH_MS = 350L
  
  /** Holding a stroke this still for this long picks a colour instead. */
+diff --git a/app/src/main/java/com/yume/app/ui/Glass.kt b/app/src/main/java/com/yume/app/ui/Glass.kt
+index 94a687b..72204b5 100644
+--- a/app/src/main/java/com/yume/app/ui/Glass.kt
++++ b/app/src/main/java/com/yume/app/ui/Glass.kt
+@@ -80,5 +80,6 @@ enum class GlassWeight(val blurDp: Float, private val darkTint: Color, private v
+ 
+     /** The veil for the theme in use (pale on light themes). */
+-    val tint: Color get() = if (YumeColors.light) lightTint else darkTint
++    val tint: Color get() = if (YumeColors.light) lightTint
++        else YumeColors.bar.copy(alpha = darkTint.alpha)
+ }
+ 
+diff --git a/app/src/main/java/com/yume/app/ui/Theme.kt b/app/src/main/java/com/yume/app/ui/Theme.kt
+index 9f1e3c4..f661b42 100644
+--- a/app/src/main/java/com/yume/app/ui/Theme.kt
++++ b/app/src/main/java/com/yume/app/ui/Theme.kt
+@@ -29,4 +29,5 @@ data class YumeAccent(val id: String, val label: String, val color: Color)
+ object YumeThemes {
+     val themes = listOf(
++        YumeTheme("reve", "Nuit de rêve", Color(0xFF100E22), Color(0xFF1A1735), Color(0xF5211D42), Color(0xFF2C2756), Color(0xFF3B356B)),
+         YumeTheme("graphite", "Graphite", Color(0xFF0C0C0E), Color(0xFF141418), Color(0xF51A1A1F), Color(0xFF23232A), Color(0xFF2E2E36)),
+         YumeTheme("midnight", "Midnight", Color(0xFF090C13), Color(0xFF10151F), Color(0xF5141A27), Color(0xFF1D2535), Color(0xFF283245)),
+@@ -41,4 +42,5 @@ object YumeThemes {
+ 
+     val accents = listOf(
++        YumeAccent("peche", "Pêche", Color(0xFFFF9E8A)),
+         YumeAccent("amber", "Amber", Color(0xFFE9A13B)),
+         YumeAccent("coral", "Coral", Color(0xFFF07A5A)),
 diff --git a/app/src/main/res/drawable/ic_yume_bg.xml b/app/src/main/res/drawable/ic_yume_bg.xml
 new file mode 100644
 index 0000000..bbad251
