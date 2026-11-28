@@ -1,0 +1,96 @@
+diff --git a/app/build.gradle.kts b/app/build.gradle.kts
+index eec14a0..3172f64 100644
+--- a/app/build.gradle.kts
++++ b/app/build.gradle.kts
+@@ -58,4 +58,6 @@ android {
+             signingConfig = if (keystoreFile.exists()) signingConfigs.getByName("release")
+             else signingConfigs.getByName("debug")
++            // Personal builds install next to the official app, not over it.
++            if (!keystoreFile.exists()) applicationIdSuffix = ".fix"
+         }
+     }
+diff --git a/app/src/main/java/com/yume/app/engine/CanvasView.kt b/app/src/main/java/com/yume/app/engine/CanvasView.kt
+index 5040cae..5381498 100644
+--- a/app/src/main/java/com/yume/app/engine/CanvasView.kt
++++ b/app/src/main/java/com/yume/app/engine/CanvasView.kt
+@@ -308,5 +308,9 @@ class CanvasView(
+         // completely instead of cancelling the stroke.
+         if (stylusActive) return
+-        if (isPalm(event, event.actionIndex)) return
++        // A flattened fingertip can read as broad as a palm. Right after the
++        // first finger lands it is far more likely a pinch: ignoring it there
++        // would leave the first finger painting.
++        val early = mode == Mode.Pending || event.eventTime - downTime < EARLY_PINCH_MS
++        if (!early && isPalm(event, event.actionIndex)) return
+ 
+         maxFingers = max(maxFingers, event.pointerCount)
+@@ -810,5 +814,7 @@ private const val MULTI_TAP_MS = 700L
+  * (its points are replayed).
+  */
+-private const val FINGER_COMMIT_MS = 110L
++private const val FINGER_COMMIT_MS = 180L
++/** A second contact this soon after the first is always read as a gesture. */
++private const val EARLY_PINCH_MS = 350L
+ 
+ /** Holding a stroke this still for this long picks a colour instead. */
+diff --git a/app/src/main/res/drawable/ic_yume_bg.xml b/app/src/main/res/drawable/ic_yume_bg.xml
+new file mode 100644
+index 0000000..bbad251
+--- /dev/null
++++ b/app/src/main/res/drawable/ic_yume_bg.xml
+@@ -0,0 +1,13 @@
++<?xml version="1.0" encoding="utf-8"?>
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    xmlns:aapt="http://schemas.android.com/aapt"
++    android:width="108dp" android:height="108dp"
++    android:viewportWidth="108" android:viewportHeight="108">
++    <path android:pathData="M0,0h108v108h-108z">
++        <aapt:attr name="android:fillColor">
++            <gradient android:type="linear" android:startX="0" android:startY="0"
++                android:endX="108" android:endY="108"
++                android:startColor="#FF4B3F8F" android:endColor="#FF15132E" />
++        </aapt:attr>
++    </path>
++</vector>
+diff --git a/app/src/main/res/drawable/ic_yume_fg.xml b/app/src/main/res/drawable/ic_yume_fg.xml
+new file mode 100644
+index 0000000..fba24dd
+--- /dev/null
++++ b/app/src/main/res/drawable/ic_yume_fg.xml
+@@ -0,0 +1,8 @@
++<?xml version="1.0" encoding="utf-8"?>
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    xmlns:aapt="http://schemas.android.com/aapt"
++    android:width="108dp" android:height="108dp"
++    android:viewportWidth="108" android:viewportHeight="108">
++    <path android:fillColor="#FFFFE9C7" android:pathData="M63,31 C49,32 35,42 35,57 C35,70 46,79 58,79 C67,79 75,74 78,66 C74,68 70,69 66,69 C55,69 48,61 48,51 C48,42 54,34 63,31 Z" />
++    <path android:fillColor="#FFFF9E8A" android:pathData="M69,36 C70,43 72,45 79,46 C72,47 70,49 69,56 C68,49 66,47 59,46 C66,45 68,43 69,36 Z" />
++</vector>
+diff --git a/app/src/main/res/drawable/ic_yume_mono.xml b/app/src/main/res/drawable/ic_yume_mono.xml
+new file mode 100644
+index 0000000..97be83a
+--- /dev/null
++++ b/app/src/main/res/drawable/ic_yume_mono.xml
+@@ -0,0 +1,8 @@
++<?xml version="1.0" encoding="utf-8"?>
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    xmlns:aapt="http://schemas.android.com/aapt"
++    android:width="108dp" android:height="108dp"
++    android:viewportWidth="108" android:viewportHeight="108">
++    <path android:fillColor="#FFFFFFFF" android:pathData="M63,31 C49,32 35,42 35,57 C35,70 46,79 58,79 C67,79 75,74 78,66 C74,68 70,69 66,69 C55,69 48,61 48,51 C48,42 54,34 63,31 Z" />
++    <path android:fillColor="#FFFFFFFF" android:pathData="M69,36 C70,43 72,45 79,46 C72,47 70,49 69,56 C68,49 66,47 59,46 C66,45 68,43 69,36 Z" />
++</vector>
+diff --git a/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml b/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+index 83016af..4668eff 100644
+--- a/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
++++ b/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+@@ -1,6 +1,6 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+-    <background android:drawable="@color/yume_icon_bg" />
+-    <foreground android:drawable="@mipmap/ic_launcher_foreground" />
+-    <monochrome android:drawable="@mipmap/ic_launcher_monochrome" />
++    <background android:drawable="@drawable/ic_yume_bg" />
++    <foreground android:drawable="@drawable/ic_yume_fg" />
++    <monochrome android:drawable="@drawable/ic_yume_mono" />
+ </adaptive-icon>
