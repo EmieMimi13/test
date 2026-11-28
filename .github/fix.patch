@@ -231,6 +231,242 @@ index 5040cae..5381498 100644
 +private const val EARLY_PINCH_MS = 350L
  
  /** Holding a stroke this still for this long picks a colour instead. */
+diff --git a/app/src/main/java/com/yume/app/ui/Chrome.kt b/app/src/main/java/com/yume/app/ui/Chrome.kt
+index ffbdb57..15f56cc 100644
+--- a/app/src/main/java/com/yume/app/ui/Chrome.kt
++++ b/app/src/main/java/com/yume/app/ui/Chrome.kt
+@@ -230,4 +230,6 @@ fun SideRail(state: EditorUiState, session: DrawingSession, topInset: Float = 0f
+     val railH = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp / railScale
+     val railSliderH = ((railH - 330f) / 2f).coerceIn(56f, if (isCompact()) 104f else 150f).dp
++    // On a phone the rail is only the two sliders, to leave room to draw.
++    val compact = isCompact()
+     val context = LocalContext.current
+     val prefs = remember { context.getSharedPreferences("yume_ui", 0) }
+@@ -283,5 +285,5 @@ fun SideRail(state: EditorUiState, session: DrawingSession, topInset: Float = 0f
+                 .blockCanvasTouches()
+                 .animateContentSize(AppleSpring.sheet())
+-                .padding(horizontal = 6.dp, vertical = 8.dp),
++                .padding(horizontal = if (compact) 1.dp else 6.dp, vertical = if (compact) 4.dp else 8.dp),
+             horizontalAlignment = Alignment.CenterHorizontally
+         ) {
+@@ -332,5 +334,5 @@ fun SideRail(state: EditorUiState, session: DrawingSession, topInset: Float = 0f
+                 )
+             }
+-            if (minimized) {
++            if (minimized && !compact) {
+                 Box(
+                     Modifier
+@@ -378,4 +380,5 @@ fun SideRail(state: EditorUiState, session: DrawingSession, topInset: Float = 0f
+                     modifier = Modifier.height(railSliderH)
+                 )
++                if (!compact) {
+                 Spacer(Modifier.height(8.dp))
+                 RepeatButton(Glyph.Undo, "Undo", state.canUndo, { session.undo() }, { session.redo() }) { session.undo() }
+@@ -403,4 +406,5 @@ fun SideRail(state: EditorUiState, session: DrawingSession, topInset: Float = 0f
+                     )
+                 }
++                }
+             }
+         }
+diff --git a/app/src/main/java/com/yume/app/ui/EditorScreen.kt b/app/src/main/java/com/yume/app/ui/EditorScreen.kt
+index 8453b7d..f203da8 100644
+--- a/app/src/main/java/com/yume/app/ui/EditorScreen.kt
++++ b/app/src/main/java/com/yume/app/ui/EditorScreen.kt
+@@ -218,5 +218,7 @@ fun EditorScreen(
+                 }) {
+                 EditorTopBar(
+-                    part = if (phoneBar) BarPart.Top else BarPart.All,
++                    part = if (phoneBar) BarPart.Compact else BarPart.All,
++                    onUndo = { session.undo() },
++                    onRedo = { session.redo() },
+                     state = state,
+                     activePanel = panel,
+@@ -281,6 +283,5 @@ fun EditorScreen(
+                                 .coerceIn(0f, 1f),
+                             // Phone tool panels grow up out of the bottom bar.
+-                            if (phoneBar && id in TOOL_PANELS) 1.05f
+-                            else ((barCenterY - areaTop) / areaHeight).coerceIn(-0.5f, 0f)
++                            ((barCenterY - areaTop) / areaHeight).coerceIn(-0.5f, 0f)
+                         )
+                         // No size animation: by default the container shrinks toward
+@@ -312,5 +313,5 @@ fun EditorScreen(
+                             // On a phone a tool's panel sits just above the
+                             // bottom bar, next to the tool that opened it.
+-                            val atBottom = phoneBar && shown in TOOL_PANELS
++                            val atBottom = false
+                             Box(
+                                 Modifier
+@@ -360,44 +361,4 @@ fun EditorScreen(
+                 }
+             }
+-            if (phoneBar && state.chromeVisible) {
+-                    EditorTopBar(
+-                        part = BarPart.Tools,
+-                        state = state,
+-                        activePanel = panel,
+-                        onExit = onExit,
+-                        onRename = { renaming = true },
+-                        onTool = { tool, panelId ->
+-                            // First tap selects the tool; a tap on the tool that is
+-                            // already selected opens (or closes) its settings.
+-                            val sameTool = state.tool == tool
+-                            session.chooseTool(tool)
+-                            showPanel(
+-                                when {
+-                                    sameTool && panelId != null -> if (panel == panelId) null else panelId
+-                                    // A tool's settings are open: the new tool's
+-                                    // settings take their place (none for a tool
+-                                    // without settings).
+-                                    panel in TOOL_PANELS -> panelId
+-                                    else -> panel
+-                                }
+-                            )
+-                        },
+-                        onPanel = { id -> showPanel(if (panel == id) null else id) },
+-                        onAnchor = { x -> panelAnchorX = x },
+-                        onColorDrop = object : ColorDropHandler {
+-                            override fun dragging(window: Offset?, tolerance: Int?) {
+-                                dropDot = window
+-                                dropTolerance = tolerance
+-                            }
+-                            override fun drop(window: Offset) =
+-                                session.colorDropAt(window.x - canvasOrigin.x, window.y - canvasOrigin.y)
+-                            override fun begin(window: Offset) =
+-                                session.colorDropBegin(window.x - canvasOrigin.x, window.y - canvasOrigin.y)
+-                            override fun startTolerance(): Int = state.fillTolerance
+-                            override fun adjust(tolerance: Int) = session.colorDropAdjust(tolerance)
+-                            override fun end() = session.colorDropEnd()
+-                        }
+-                    )
+-            }
+         }
+ 
+@@ -779,5 +740,7 @@ private fun EditorTopBar(
+     onColorDrop: ColorDropHandler? = null,
+     /** Which part to draw: on a phone the tools row sits at the bottom of the screen. */
+-    part: BarPart = BarPart.All
++    part: BarPart = BarPart.All,
++    onUndo: () -> Unit = {},
++    onRedo: () -> Unit = {}
+ ) {
+     // Floating glass capsules, grouped by intent: the document, then tools
+@@ -902,5 +865,7 @@ private fun EditorTopBar(
+         val toolsShown = (com.yume.app.data.Customization.pillSlots[com.yume.app.data.Customization.Pill.Tools]
+             ?: com.yume.app.data.Customization.PillSlot.Right) != com.yume.app.data.Customization.PillSlot.Hidden
+-        if (part == BarPart.Tools) {
++        if (part == BarPart.Compact) {
++            CompactBar(state, activePanel, barWidth, onExit, onTool, onPanel, onAnchor, onColorDrop, onUndo, onRedo)
++        } else if (part == BarPart.Tools) {
+             // Phone: the tools alone, fitted to the width, at the bottom.
+             if (toolsShown) {
+@@ -969,4 +934,100 @@ private fun EditorTopBar(
+ }
+ 
++/**
++ * The phone toolbar: one short row with the painting tools, layers and colour.
++ * Everything else folds away behind the last button.
++ */
++@Composable
++private fun CompactBar(
++    state: EditorUiState,
++    activePanel: PanelId?,
++    barWidth: androidx.compose.ui.unit.Dp,
++    onExit: () -> Unit,
++    onTool: (Tool, PanelId?) -> Unit,
++    onPanel: (PanelId) -> Unit,
++    onAnchor: (Float) -> Unit,
++    onColorDrop: ColorDropHandler?,
++    onUndo: () -> Unit,
++    onRedo: () -> Unit
++) {
++    var open by remember { mutableStateOf(false) }
++    val main = listOf(Tool.Brush, Tool.Smudge, Tool.Eraser)
++    val others = com.yume.app.data.Customization.toolOrder.filter { it !in main }
++    fun toolItem(t: Tool): CapsuleItem {
++        val (glyph, label, toolPanel) = toolChrome(t)
++        return CapsuleItem(glyph, label, selected = state.tool == t) {
++            open = false
++            onTool(t, toolPanel)
++        }
++    }
++    fun panelItem(glyph: Glyph, label: String, id: PanelId) =
++        CapsuleItem(glyph, label, active = activePanel == id) {
++            open = false
++            onPanel(id)
++        }
++    Column(
++        Modifier.fillMaxWidth(),
++        verticalArrangement = Arrangement.spacedBy(6.dp),
++        horizontalAlignment = Alignment.End
++    ) {
++        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
++            Capsule {
++                YumeIconButton(Glyph.Gallery, onExit, size = 40.dp, iconSize = 19.dp, label = "Gallery")
++            }
++            Spacer(Modifier.weight(1f))
++            val inMenu = state.tool in others
++            GlassToolCapsule(
++                main.map { toolItem(it) } + listOf(
++                    panelItem(Glyph.Layers, "Layers", PanelId.Layers),
++                    CapsuleItem(
++                        if (inMenu) toolChrome(state.tool).first else Glyph.More,
++                        "All tools",
++                        selected = inMenu,
++                        active = open
++                    ) { open = !open }
++                ),
++                onAnchor = onAnchor,
++                button = capsuleButtonFor(barWidth - 130.dp, 5),
++                trailing = {
++                    var chipX by remember { mutableStateOf(0f) }
++                    Box(Modifier.onGloballyPositioned { chipX = it.positionInRoot().x + it.size.width / 2f }) {
++                        ColorChip(
++                            color = state.color,
++                            selected = activePanel == PanelId.Color,
++                            onClick = {
++                                open = false
++                                onAnchor(chipX)
++                                onPanel(PanelId.Color)
++                            },
++                            dropHandler = onColorDrop
++                        )
++                    }
++                }
++            )
++        }
++        if (open) {
++            others.chunked(4).forEach { row ->
++                GlassToolCapsule(row.map { toolItem(it) }, onAnchor = onAnchor)
++            }
++            GlassToolCapsule(
++                listOf(
++                    CapsuleItem(Glyph.Undo, "Undo") { onUndo() },
++                    CapsuleItem(Glyph.Redo, "Redo") { onRedo() },
++                    panelItem(Glyph.History, "History", PanelId.History)
++                ),
++                onAnchor = onAnchor
++            )
++            GlassToolCapsule(
++                listOf(
++                    panelItem(Glyph.Sliders, "Effects", PanelId.Adjust),
++                    panelItem(Glyph.Guides, "Guides", PanelId.Guides),
++                    panelItem(Glyph.Wrench, "Actions", PanelId.Actions)
++                ),
++                onAnchor = onAnchor
++            )
++        }
++    }
++}
++
+ /** A glass pill holding a group of toolbar buttons. Blocks canvas touches. */
+ @Composable
+@@ -1176,5 +1237,5 @@ private fun MoreToolsPanel(state: EditorUiState, onPick: (Tool) -> Unit, onClose
+ 
+ /** The parts of the editor's bar (a phone splits it between top and bottom). */
+-private enum class BarPart { All, Top, Tools }
++private enum class BarPart { All, Top, Tools, Compact }
+ 
+ /** Narrower than this, the toolbar wraps the tools pill onto its own row. */
 diff --git a/app/src/main/java/com/yume/app/ui/Glass.kt b/app/src/main/java/com/yume/app/ui/Glass.kt
 index 94a687b..72204b5 100644
 --- a/app/src/main/java/com/yume/app/ui/Glass.kt
